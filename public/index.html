@@ -73,6 +73,11 @@ nav.tabs a[aria-current="page"]{background:var(--ink);color:#fff}
 .btn:hover{border-color:var(--ink)}
 .btn.primary{background:var(--red);border-color:var(--red);color:#fff}
 .btn.primary:hover{background:#B80F0B;border-color:#B80F0B}
+a.btn{display:inline-flex;align-items:center;gap:4px;text-decoration:none}
+.btn.ok{background:var(--green);border-color:var(--green);color:#fff}
+.btn.ok:hover{background:#14563A;border-color:#14563A}
+.btn.ok .cnt{background:rgba(255,255,255,.2);border-radius:99px;padding:1px 8px;margin-left:6px;font-size:12px;font-variant-numeric:tabular-nums}
+.btn.ok .cnt:empty{display:none}
 .btn.danger{color:var(--red-text)}
 .btn.danger:hover{border-color:var(--red-text)}
 .btn.danger.sure{background:var(--red);border-color:var(--red);color:#fff}
@@ -276,7 +281,7 @@ td a:hover{text-decoration:underline}
   <section class="view" id="v-guiones">
     <div class="split">
       <div class="side">
-        <div class="btns"><button class="btn primary" id="b-new" type="button">Nuevo reel</button><label class="chk" for="showarch"><input type="checkbox" id="showarch"> Ver archivados</label></div>
+        <div class="btns"><button class="btn primary" id="b-new" type="button">Nuevo reel</button><a class="btn ok" id="b-listos" href="https://drive.google.com/drive/folders/1OgSeAn7JEATUKMXOeLpet_JodZfX90Nh?usp=drive_link" target="_blank" rel="noopener noreferrer">Revisar listos<span class="cnt" id="n-listos"></span><span aria-hidden="true"> ↗</span></a><label class="chk" for="showarch"><input type="checkbox" id="showarch"> Ver archivados</label></div>
         <div class="list" id="list" role="list" aria-label="Reels"></div>
       </div>
       <div class="sheet" id="sheet"></div>
@@ -717,7 +722,8 @@ function change(id,k,v){
 }
 
 /* vistas */
-function renderStats(){
+function renderListosBtn(){ var n=ids().filter(function(id){return val(id,"estado")==="Listo";}).length, el=document.getElementById("n-listos"); if(el) el.textContent=n?String(n):""; }
+function renderStats(){ renderListosBtn();
   var all=ids(), pub=0, grab=0, next=null;
   all.forEach(function(id){ var e=val(id,"estado"); if(e==="Publicado") pub++; if(ESTADOS.indexOf(e)>=I_GRAB) grab++; var d=pd(val(id,"grab")); if(d && d>=today && ESTADOS.indexOf(e)<I_GRAB && (!next||d<next.d)) next={d:d,s:val(id,"grab")}; });
   var h='<div class="stat"><b>'+all.length+'</b><span>reels</span></div>'+
