@@ -184,6 +184,10 @@ label.f.warn textarea{background:var(--amber-soft);border-color:rgba(180,110,0,.
 .stat{display:inline-flex;align-items:baseline;gap:8px;padding:8px 16px;border-radius:999px}
 .stat b{display:inline;font-size:20px}
 .stat span{display:inline;margin:0;font-size:13px}
+.stat.next{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;border-radius:18px;padding:12px 20px}
+.stat.next .k{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);flex-basis:100%}
+.stat.next b{font-size:26px}
+.stat.next .r{font-size:15px;font-weight:600;color:var(--red-text)}
 .acts{position:relative}
 .acts>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center}
 .acts>summary::-webkit-details-marker{display:none}
@@ -202,6 +206,7 @@ label.f.warn textarea{background:var(--amber-soft);border-color:rgba(180,110,0,.
   .seg{padding:3px;gap:2px}
   .seg button{padding:7px 12px;min-height:36px;font-size:14px}
   .stat{padding:6px 12px}.stat b{font-size:18px}.stat span{font-size:12px}
+  .stat.next b{font-size:24px}.stat.next .r{font-size:14px}
   .sync span{display:none}.sync.local span{display:inline;font-size:12px;max-width:110px;line-height:1.2}
   .titlebar{gap:0}
   .eyebrow,header.top .sub{display:none}
@@ -631,22 +636,24 @@ function change(id,k,v){
 
 /* vistas */
 function renderListosBtn(){ var n=ids().filter(function(id){return val(id,"estado")==="Listo";}).length, el=document.getElementById("n-listos"); if(el) el.textContent=n?String(n):""; }
-function rangoGrab(){
-  var set={}; ids().forEach(function(id){ var d=pd(val(id,"grab")); if(d && d>=today && ESTADOS.indexOf(val(id,"estado"))<I_GRAB) set[iso(d)]=d; });
-  var ds=Object.keys(set).sort().map(function(k){return set[k];}); if(!ds.length) return "—";
-  var a=ds[0], z=a; for(var i=1;i<ds.length;i++){ if((ds[i]-z)/864e5<=3) z=ds[i]; else break; }
-  if(a.getTime()===z.getTime()) return DOW[a.getDay()]+" "+a.getDate()+" "+MES[a.getMonth()];
-  if(a.getMonth()===z.getMonth()) return a.getDate()+" al "+z.getDate()+" "+MES[z.getMonth()];
-  return a.getDate()+" "+MES[a.getMonth()]+" al "+z.getDate()+" "+MES[z.getMonth()];
+function nums(ns){
+  ns.sort(function(a,b){return a-b;}); var out=[], i=0;
+  while(i<ns.length){ var j=i; while(j+1<ns.length && ns[j+1]===ns[j]+1) j++; var n=j-i+1;
+    if(n>=3) out.push(ns[i]+" al "+ns[j]); else for(var k=i;k<=j;k++) out.push(String(ns[k])); i=j+1; }
+  return out.length>1? out.slice(0,-1).join(", ")+" y "+out[out.length-1] : (out[0]||"");
+}
+function proxGrab(){
+  var best=null, list=[];
+  ids().forEach(function(id){ if(val(id,"estado")!=="Por grabar") return; var d=pd(val(id,"grab")); if(!d||d<today) return;
+    if(!best||d<best){ best=d; list=[id]; } else if(d.getTime()===best.getTime()) list.push(id); });
+  if(!best) return null;
+  return {fecha:best.getDate()+" de "+MESL[best.getMonth()], reels:nums(list.map(num)), n:list.length};
 }
 function renderStats(){ renderListosBtn();
-  var all=ids(), pub=0, grab=0;
-  all.forEach(function(id){ var e=val(id,"estado"); if(e==="Listo"||e==="Publicado") pub++; if(ESTADOS.indexOf(e)>=I_GRAB) grab++; });
-  var h='<div class="stat"><b>'+all.length+'</b><span>reels</span></div>'+
-        '<div class="stat"><b>'+grab+'</b><span>ya grabados</span></div>'+
-        '<div class="stat"><b>'+pub+'</b><span>listos</span></div>'+
-        '<div class="stat"><b style="font-size:20px;line-height:1.4">'+rangoGrab()+'</b><span>próxima grabación</span></div>';
-  document.getElementById("stats").innerHTML=h;
+  var g=proxGrab();
+  document.getElementById("stats").innerHTML= g
+    ? '<div class="stat next"><span class="k">Próxima grabación</span><b>'+g.fecha+'</b><span class="r">'+(g.n>1?"Reels ":"Reel ")+g.reels+'</span></div>'
+    : '<div class="stat next"><span class="k">Próxima grabación</span><b>—</b><span class="r">Sin reels “Por grabar” con fecha</span></div>';
 }
 function renderList(){
   if(drag) return;
