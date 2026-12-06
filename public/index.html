@@ -625,13 +625,21 @@ function change(id,k,v){
 
 /* vistas */
 function renderListosBtn(){ var n=ids().filter(function(id){return val(id,"estado")==="Listo";}).length, el=document.getElementById("n-listos"); if(el) el.textContent=n?String(n):""; }
+function rangoGrab(){
+  var set={}; ids().forEach(function(id){ var d=pd(val(id,"grab")); if(d && d>=today && ESTADOS.indexOf(val(id,"estado"))<I_GRAB) set[iso(d)]=d; });
+  var ds=Object.keys(set).sort().map(function(k){return set[k];}); if(!ds.length) return "—";
+  var a=ds[0], z=a; for(var i=1;i<ds.length;i++){ if((ds[i]-z)/864e5<=3) z=ds[i]; else break; }
+  if(a.getTime()===z.getTime()) return DOW[a.getDay()]+" "+a.getDate()+" "+MES[a.getMonth()];
+  if(a.getMonth()===z.getMonth()) return a.getDate()+" al "+z.getDate()+" "+MES[z.getMonth()];
+  return a.getDate()+" "+MES[a.getMonth()]+" al "+z.getDate()+" "+MES[z.getMonth()];
+}
 function renderStats(){ renderListosBtn();
-  var all=ids(), pub=0, grab=0, next=null;
-  all.forEach(function(id){ var e=val(id,"estado"); if(e==="Listo"||e==="Publicado") pub++; if(ESTADOS.indexOf(e)>=I_GRAB) grab++; var d=pd(val(id,"grab")); if(d && d>=today && ESTADOS.indexOf(e)<I_GRAB && (!next||d<next.d)) next={d:d,s:val(id,"grab")}; });
+  var all=ids(), pub=0, grab=0;
+  all.forEach(function(id){ var e=val(id,"estado"); if(e==="Listo"||e==="Publicado") pub++; if(ESTADOS.indexOf(e)>=I_GRAB) grab++; });
   var h='<div class="stat"><b>'+all.length+'</b><span>reels</span></div>'+
         '<div class="stat"><b>'+grab+'</b><span>ya grabados</span></div>'+
         '<div class="stat"><b>'+pub+'</b><span>listos</span></div>'+
-        '<div class="stat"><b style="font-size:20px;line-height:1.4">'+(next?fd(next.s):"—")+'</b><span>próxima grabación</span></div>';
+        '<div class="stat"><b style="font-size:20px;line-height:1.4">'+rangoGrab()+'</b><span>próxima grabación</span></div>';
   document.getElementById("stats").innerHTML=h;
 }
 function renderList(){
