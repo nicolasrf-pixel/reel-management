@@ -54,10 +54,81 @@ async function logo(request, ctx, upstream) {
   return res;
 }
 
+
+// ---- Vista previa de referencias (título e imagen de un link) ----
+function okUrl(raw) {
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+    const h = u.hostname.toLowerCase();
+    if (!h.includes(".") || h === "localhost" || h.endsWith(".local") || h.endsWith(".internal") || h.startsWith("[") || /^[\d.]+$/.test(h)) return null;
+    return u;
+  } catch (e) { return null; }
+}
+const UA = "Mozilla/5.0 (compatible; facebookexternalhit/1.1; +http://www.facebook.com/externalhit_uagent.php) Chrome/124 Safari/537.36";
+function decode(t) {
+  return String(t || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#0*39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(+d)).replace(/\s+/g, " ").trim();
+}
+function metas(html) {
+  const out = {};
+  for (const tag of html.match(/<meta\s[^>]*>/gi) || []) {
+    const key = (tag.match(/(?:property|name)\s*=\s*["']([^"']+)["']/i) || [])[1];
+    const val = (tag.match(/content\s*=\s*"([^"]*)"/i) || tag.match(/content\s*=\s*'([^']*)'/i) || [])[1];
+    if (key && val && !(key.toLowerCase() in out)) out[key.toLowerCase()] = decode(val);
+  }
+  const t = html.match(/<title[^>]*>([^<]*)<\/title>/i);
+  if (t) out["_title"] = decode(t[1]);
+  return out;
+}
+async function readText(res, max) {
+  const r = res.body.getReader(), dec = new TextDecoder(); let n = 0, text = "";
+  while (n < max) { const { done, value } = await r.read(); if (done) break; n += value.length; text += dec.decode(value, { stream: true }); if (/<\/head>/i.test(text)) break; }
+  try { await r.cancel(); } catch (e) {}
+  return text;
+}
+async function preview(request, ctx, target) {
+  const cache = caches.default, key = new Request(new URL(request.url).origin + "/__pv?u=" + encodeURIComponent(target));
+  const hit = await cache.match(key); if (hit) return hit;
+  let data = { host: new URL(target).hostname.replace(/^www\./, "") }, ttl = 300;
+  try {
+    const res = await fetch(target, { headers: { "user-agent": UA, accept: "text/html,application/xhtml+xml", "accept-language": "es,en;q=0.8" }, redirect: "follow" });
+    const type = res.headers.get("content-type") || "";
+    if (res.ok && /html/i.test(type) && res.body) {
+      const m = metas(await readText(res, 400000)), base = res.url || target;
+      let img = m["og:image:secure_url"] || m["og:image"] || m["twitter:image"] || "";
+      try { img = img ? new URL(img, base).href : ""; } catch (e) { img = ""; }
+      data = { host: data.host, title: (m["og:title"] || m["twitter:title"] || m["_title"] || "").slice(0, 160), site: (m["og:site_name"] || "").slice(0, 60), image: okUrl(img) ? img : "" };
+      ttl = data.title || data.image ? 21600 : 300;
+    }
+  } catch (e) {}
+  const out = new Response(JSON.stringify(data), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=" + ttl } });
+  ctx.waitUntil(cache.put(key, out.clone()));
+  return out;
+}
+async function proxyImg(request, ctx, target) {
+  const cache = caches.default, hit = await cache.match(request); if (hit) return hit;
+  let up;
+  try { up = await fetch(target, { headers: { "user-agent": UA, accept: "image/avif,image/webp,image/png,image/jpeg,*/*" }, redirect: "follow" }); } catch (e) { return new Response("sin imagen", { status: 502 }); }
+  const type = (up.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+  if (!up.ok || !/^image\/(png|jpe?g|webp|gif|avif)$/.test(type)) return new Response("sin imagen", { status: 502 });
+  const buf = await up.arrayBuffer();
+  if (buf.byteLength > 3 * 1024 * 1024) return new Response("imagen muy grande", { status: 413 });
+  const res = new Response(buf, { headers: { "content-type": type, "cache-control": "public, max-age=86400", "x-content-type-options": "nosniff" } });
+  ctx.waitUntil(cache.put(request, res.clone()));
+  return res;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method === "GET" && LOGOS[url.pathname]) return logo(request, ctx, LOGOS[url.pathname]);
+    if (request.method === "GET" && (url.pathname === "/api/preview" || url.pathname === "/api/img")) {
+      if (env.ACCESS_CODE && request.headers.get("x-access-code") !== env.ACCESS_CODE && url.searchParams.get("k") !== env.ACCESS_CODE) return json({ locked: true });
+      const t = okUrl(url.searchParams.get("u") || "");
+      if (!t) return json({ error: "url" }, 400);
+      return url.pathname === "/api/img" ? proxyImg(request, ctx, t.href) : preview(request, ctx, t.href);
+    }
     if (url.pathname !== "/api/docs") return new Response("No encontrado", { status: 404 });
 
     // Clave de acceso opcional: si existe el secreto ACCESS_CODE, la API la exige.
