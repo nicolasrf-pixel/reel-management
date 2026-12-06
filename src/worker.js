@@ -87,10 +87,28 @@ async function readText(res, max) {
   try { await r.cancel(); } catch (e) {}
   return text;
 }
+function ytId(raw) {
+  try {
+    const u = new URL(raw), h = u.hostname.replace(/^www\.|^m\./, "");
+    let id = "";
+    if (h === "youtu.be") id = u.pathname.slice(1).split("/")[0];
+    else if (h === "youtube.com") id = u.pathname.startsWith("/shorts/") || u.pathname.startsWith("/embed/") ? u.pathname.split("/")[2] : u.searchParams.get("v") || "";
+    return /^[\w-]{11}$/.test(id || "") ? id : "";
+  } catch (e) { return ""; }
+}
 async function preview(request, ctx, target) {
   const cache = caches.default, key = new Request(new URL(request.url).origin + "/__pv?u=" + encodeURIComponent(target));
   const hit = await cache.match(key); if (hit) return hit;
   let data = { host: new URL(target).hostname.replace(/^www\./, "") }, ttl = 300;
+  const yt = ytId(target);
+  if (yt) {
+    let title = "";
+    try { const o = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(target)); if (o.ok) title = String((await o.json()).title || "").slice(0, 160); } catch (e) {}
+    data = { host: data.host, title, site: "YouTube", image: "https://i.ytimg.com/vi/" + yt + "/hqdefault.jpg" };
+    const out = new Response(JSON.stringify(data), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=21600" } });
+    ctx.waitUntil(cache.put(key, out.clone()));
+    return out;
+  }
   try {
     const res = await fetch(target, { headers: { "user-agent": UA, accept: "text/html,application/xhtml+xml", "accept-language": "es,en;q=0.8" }, redirect: "follow" });
     const type = res.headers.get("content-type") || "";
