@@ -307,8 +307,8 @@ td a:hover{text-decoration:underline}
       <p class="legend">Anita define quién del equipo de Crillón participa. Las personas que agregues aquí aparecen como opción en el campo Responsable de cada guion.</p>
       <div class="tblwrap"><table><thead><tr><th>Nombre</th><th>Rol</th><th>Reels a cargo</th><th></th></tr></thead><tbody id="team"></tbody></table></div>
       <form class="addrow" id="teamform">
-        <label class="f" for="t-nombre">Nombre<input id="t-nombre" required></label>
-        <label class="f" for="t-rol">Rol<input id="t-rol" placeholder="Ejecutiva de ventas, cámara, edición…"></label>
+        <label class="f" for="t-nombre">Nombre<input id="t-nombre" required spellcheck="true" lang="es" autocapitalize="sentences"></label>
+        <label class="f" for="t-rol">Rol<input id="t-rol" placeholder="Ejecutiva de ventas, cámara, edición…" spellcheck="true" lang="es" autocapitalize="sentences"></label>
         <button class="btn primary" type="submit">Agregar persona</button>
       </form>
     </div>
@@ -735,8 +735,8 @@ function renderList(){
   });
   document.getElementById("list").innerHTML=h;
 }
-function inp(id,k,label,type,cls){ return '<label class="f '+(cls||"")+'" for="f-'+k+'">'+label+'<input id="f-'+k+'" data-k="'+k+'" type="'+(type||"text")+'" value="'+esc(fv(id,k))+'"></label>'; }
-function ta(id,k,label,rows,cls,hint){ return '<label class="f '+(cls||"")+'" for="f-'+k+'">'+label+(hint?' <small>'+hint+'</small>':'')+'<textarea id="f-'+k+'" data-k="'+k+'" rows="'+rows+'">'+esc(fv(id,k))+'</textarea></label>'; }
+function inp(id,k,label,type,cls){ return '<label class="f '+(cls||"")+'" for="f-'+k+'">'+label+'<input id="f-'+k+'" data-k="'+k+'"'+((type||"text")==="text"?' spellcheck="true" lang="es" autocapitalize="sentences"':'')+' type="'+(type||"text")+'" value="'+esc(fv(id,k))+'"></label>'; }
+function ta(id,k,label,rows,cls,hint){ return '<label class="f '+(cls||"")+'" for="f-'+k+'">'+label+(hint?' <small>'+hint+'</small>':'')+'<textarea id="f-'+k+'" data-k="'+k+'" rows="'+rows+'" spellcheck="true" lang="es" autocapitalize="sentences">'+esc(fv(id,k))+'</textarea></label>'; }
 function refList(txt){
   var out=[], re=/https?:\/\/[^\s<>"']+/g, lines=String(txt||"").split(/\r?\n/), head="";
   lines.forEach(function(ln){ var m=ln.match(re);
@@ -773,7 +773,7 @@ function renderSheet(){
   ta(id,"ojo","Ojo antes de grabar",3,"warn")+
   '<details class="more"><summary>Producción y más datos</summary><div class="meta">'+jo+inp(id,"dur","Duración")+inp(id,"formato","Formato")+inp(id,"talento","Quién sale en cámara")+inp(id,"proyecto","Proyecto o tema")+inp(id,"loc","Locación")+'</div>'+ta(id,"audio","Audio",3)+ta(id,"prod","Props y producción",3)+'</details>'+
   '<div class="savebar"><span class="savemsg" id="savemsg" role="status"></span><button class="btn primary" id="b-save" type="button">Guardar cambios</button></div>'+
-  '<div class="comments"><h2 id="cmtitle"></h2><div id="cmlist"></div><div class="cmform"><textarea id="cmtext" rows="2" placeholder="Escribe un comentario para este reel"></textarea><button class="btn primary" id="b-cm" type="button"></button></div></div>';
+  '<div class="comments"><h2 id="cmtitle"></h2><div id="cmlist"></div><div class="cmform"><textarea id="cmtext" rows="2" placeholder="Escribe un comentario para este reel" spellcheck="true" lang="es" autocapitalize="sentences"></textarea><button class="btn primary" id="b-cm" type="button"></button></div></div>';
   renderComments(); renderSave(); sizeTitle();
 }
 function sizeTitle(){ var t=document.getElementById("f-titulo"); if(!t) return; t.style.height="auto"; t.style.height=t.scrollHeight+"px"; }
@@ -841,7 +841,7 @@ function renderPanel(ev){
   list.forEach(function(e){ h+='<div class="evrow"><span><b>'+(e.t==="pub"?"Publicar":"Grabar")+'</b> '+esc(label(e.id))+'</span><span class="btns"><button class="btn" type="button" data-open="'+esc(e.id)+'">Abrir</button><button class="btn" type="button" data-unset="'+esc(e.id)+'" data-t="'+e.t+'">Quitar</button></span></div>'; });
   h+='<label class="f" for="p-reel">Agendar un reel este día<select id="p-reel">'+ids().map(function(id){return '<option value="'+esc(id)+'">'+esc(label(id))+'</option>';}).join("")+'</select></label>';
   h+='<div class="btns"><button class="btn primary" type="button" id="p-pub">Publicar este día</button><button class="btn" type="button" id="p-rec">Grabar este día</button></div>';
-  h+='<label class="f" for="p-note">Nota del día<input id="p-note" value="'+esc(note(selDay))+'" placeholder="Reunión, feriado, entrega de piloto…"></label>';
+  h+='<label class="f" for="p-note">Nota del día<input id="p-note" value="'+esc(note(selDay))+'" placeholder="Reunión, feriado, entrega de piloto…" spellcheck="true" lang="es" autocapitalize="sentences"></label>';
   el.innerHTML=h;
 }
 function renderJor(){
