@@ -111,7 +111,7 @@ body.dragging-on{user-select:none;cursor:grabbing}
 .item.listo[aria-current="true"]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
 .item.listo .n{color:var(--green)}
 .item .n{font-family:var(--display);font-weight:620;font-size:26px;line-height:1;letter-spacing:-.04em;color:var(--red-text);font-variant-numeric:tabular-nums;grid-row:span 2}
-.item .t{font-weight:600;line-height:1.3}
+.item .t{font-weight:600;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
 .item .m{font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:2px}
 .chk{font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center}
 .chk input{accent-color:var(--red)}
@@ -126,8 +126,8 @@ label.f input,label.f select,label.f textarea{text-transform:none;letter-spacing
 label.f input:focus,label.f select:focus,label.f textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(14,14,14,.08)}
 label.f textarea{resize:vertical;line-height:1.7;min-height:88px}
 label.f.title{gap:6px}
-label.f.title input{font-family:var(--display);font-size:clamp(30px,3.6vw,48px);font-weight:620;line-height:1.1;letter-spacing:-.04em;background:transparent;border:0;border-bottom:1px solid var(--line-2);border-radius:0;padding:4px 0 14px}
-label.f.title input:focus{box-shadow:none;border-bottom-color:var(--red)}
+label.f.title textarea{font-family:var(--display);font-size:clamp(22px,2.4vw,30px);font-weight:620;line-height:1.2;letter-spacing:-.03em;background:transparent;border:0;border-bottom:1px solid var(--line-2);border-radius:0;padding:4px 0 12px;min-height:0;height:auto;resize:none;overflow:hidden}
+label.f.title textarea:focus{box-shadow:none;border-bottom-color:var(--red)}
 label.f.hook textarea{font-family:var(--display);font-size:22px;font-weight:560;letter-spacing:-.02em;line-height:1.35;border:0;border-left:4px solid var(--red);border-radius:0 14px 14px 0;background:var(--red-soft);padding:16px 20px}
 label.f.warn textarea{background:var(--amber-soft);border-color:rgba(180,110,0,.35)}
 #f-escenas{min-height:300px}
@@ -174,6 +174,7 @@ label.f.warn textarea{background:var(--amber-soft);border-color:rgba(180,110,0,.
 .day .top{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:13px;margin-bottom:4px}
 .day .num{font-weight:700;font-variant-numeric:tabular-nums}
 .day .fer{color:var(--red-text);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.day .chip{white-space:normal;overflow-wrap:anywhere;text-overflow:clip;font-size:11px}
 .chip{font-size:12px;line-height:1.35;border-radius:6px;padding:3px 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;font-weight:600}
 .chip.pub{background:var(--red);color:#fff}
 .chip.rec{border:1px dashed var(--ink);color:var(--ink)}
@@ -750,7 +751,7 @@ function renderSheet(){
   document.getElementById("sheet").innerHTML=
   '<div class="sheet-head"><div class="orig" id="origline"></div>'+
   '<div class="btns"><button class="btn primary" id="b-save-top" type="button">Guardar cambios</button><button class="btn" id="b-copy" type="button">Copiar guion</button>'+(DEF[id]?'<button class="btn" id="b-reset" type="button">Volver a la sugerencia</button>':'')+'<button class="btn" id="b-arch" type="button">'+(a?"Desarchivar":"Archivar")+'</button><button class="btn danger" id="b-del" type="button">Eliminar reel</button></div></div>'+
-  inp(id,"titulo","Reel "+num(id),"text","title")+
+  ta(id,"titulo","Reel "+num(id),1,"title")+
   '<div class="plan">'+es+re+inp(id,"pub","Se publica","date")+inp(id,"grab","Se graba","date")+'</div>'+
   '<div class="refs">'+ta(id,"refs","Referencias",3,"","un link por línea; puedes escribir una nota antes del link")+'<ul class="refs-list" id="refs-list" aria-label="Links de referencia">'+refHtml(fv(id,"refs"))+'</ul></div>'+
   ta(id,"gancho","Gancho",2,"hook","primeros 3 segundos")+
@@ -761,8 +762,11 @@ function renderSheet(){
   '<details class="more"><summary>Producción y más datos</summary><div class="meta">'+jo+inp(id,"dur","Duración")+inp(id,"formato","Formato")+inp(id,"talento","Quién sale en cámara")+inp(id,"proyecto","Proyecto o tema")+inp(id,"loc","Locación")+'</div>'+ta(id,"audio","Audio",3)+ta(id,"prod","Props y producción",3)+'</details>'+
   '<div class="savebar"><span class="savemsg" id="savemsg" role="status"></span><button class="btn primary" id="b-save" type="button">Guardar cambios</button></div>'+
   '<div class="comments"><h2 id="cmtitle"></h2><div id="cmlist"></div><div class="cmform"><textarea id="cmtext" rows="2" placeholder="Escribe un comentario para este reel"></textarea><button class="btn primary" id="b-cm" type="button"></button></div></div>';
-  renderComments(); renderSave();
+  renderComments(); renderSave(); sizeTitle();
 }
+function sizeTitle(){ var t=document.getElementById("f-titulo"); if(!t) return; t.style.height="auto"; t.style.height=t.scrollHeight+"px"; }
+window.addEventListener("resize",sizeTitle);
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(sizeTitle);
 function renderSave(msg){
   var b=document.getElementById("b-save"), m=document.getElementById("savemsg"); if(!b) return;
   var d=dirty(sel); b.disabled=!d; var bt=document.getElementById("b-save-top"); if(bt) bt.disabled=!d;
@@ -788,7 +792,7 @@ function refreshSheet(){
     var v=fv(sel,k); if(el.value!==v) el.value=v; }
   var rl=document.getElementById("refs-list"); if(rl) rl.innerHTML=refHtml(fv(sel,"refs"));
   var tl=document.querySelector('#sheet label[for="f-titulo"]'); if(tl&&tl.firstChild) tl.firstChild.nodeValue="Reel "+num(sel);
-  renderComments(); renderSave();
+  renderComments(); renderSave(); sizeTitle();
 }
 function eventsByDay(){
   var m={}; ids().forEach(function(id){
@@ -906,7 +910,8 @@ document.getElementById("b-new").addEventListener("click",function(){
   var id=uid("n"); write("guiones/"+id,{titulo:"Nuevo reel",estado:"Sugerencia",creado:new Date().toISOString(),por:me||""},true);
   sel=id; renderAll(); var t=document.getElementById("f-titulo"); if(t){ t.focus(); t.select(); }
 });
-document.getElementById("sheet").addEventListener("input",function(e){ var k=e.target.getAttribute("data-k"); if(k){ (draft[sel]=draft[sel]||{})[k]=e.target.value; if(k==="refs"){ var rl=document.getElementById("refs-list"); if(rl) rl.innerHTML=refHtml(e.target.value); } renderSave(); } });
+document.getElementById("sheet").addEventListener("keydown",function(e){ if(e.key==="Enter" && e.target.id==="f-titulo") e.preventDefault(); });
+document.getElementById("sheet").addEventListener("input",function(e){ var k=e.target.getAttribute("data-k"); if(k){ if(k==="titulo"){ sizeTitle(); } (draft[sel]=draft[sel]||{})[k]=e.target.value; if(k==="refs"){ var rl=document.getElementById("refs-list"); if(rl) rl.innerHTML=refHtml(e.target.value); } renderSave(); } });
 document.getElementById("sheet").addEventListener("click",function(e){
   var t=e.target;
   if(t.id==="b-save"||t.id==="b-save-top"){ saveDraft(sel); renderSave("Guardado."); }
