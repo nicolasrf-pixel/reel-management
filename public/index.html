@@ -270,16 +270,9 @@ td a:hover{text-decoration:underline}
     <button class="btn primary" type="submit">Entrar</button>
   </form>
   <div class="stats" id="stats"></div>
-  <nav class="tabs" id="tabs">
-    <a href="#guiones">Guiones</a>
-    <a href="#calendario">Calendario</a>
-    <a href="#jornadas">Jornadas de grabación</a>
-    <a href="#equipo">Equipo</a>
-    <a href="#marca">Marca y datos</a>
-  </nav>
 
   <main>
-  <section class="view" id="v-guiones">
+  <section class="view on" id="v-guiones">
     <div class="split">
       <div class="side">
         <div class="btns"><button class="btn primary" id="b-new" type="button">Nuevo reel</button><a class="btn ok" id="b-listos" href="https://drive.google.com/drive/folders/1OgSeAn7JEATUKMXOeLpet_JodZfX90Nh?usp=drive_link" target="_blank" rel="noopener noreferrer">Revisar listos<span class="cnt" id="n-listos"></span><span aria-hidden="true"> ↗</span></a><label class="chk" for="showarch"><input type="checkbox" id="showarch"> Ver archivados</label></div>
@@ -289,106 +282,6 @@ td a:hover{text-decoration:underline}
     </div>
   </section>
 
-  <section class="view" id="v-calendario">
-    <div class="calbar">
-      <div class="btns"><button class="btn" id="c-prev" type="button" aria-label="Mes anterior">‹</button><h2 id="c-title"></h2><button class="btn" id="c-next" type="button" aria-label="Mes siguiente">›</button><button class="btn" id="c-today" type="button">Hoy</button></div>
-    </div>
-    <div class="calwrap">
-      <div>
-        <div class="grid" id="grid"></div>
-        <div class="key"><span><span class="chip pub" style="display:inline-block">Publicación</span></span><span><span class="chip rec" style="display:inline-block">Grabación</span></span><span>Toca un día para agendar un reel o dejar una nota.</span></div>
-      </div>
-      <div class="panel" id="panel"></div>
-    </div>
-  </section>
-
-  <section class="view" id="v-jornadas">
-    <p class="legend">Jornadas agrupadas por locación para grabar varios reels de una vez. Sirve como hoja de llamado: quién tiene que estar y qué hay que llevar.</p>
-    <div id="jor"></div>
-  </section>
-
-  <section class="view" id="v-equipo">
-    <div class="card">
-      <h2>Personas disponibles para guiones y reels</h2>
-      <p class="legend">Anita define quién del equipo de Crillón participa. Las personas que agregues aquí aparecen como opción en el campo Responsable de cada guion.</p>
-      <div class="tblwrap"><table><thead><tr><th>Nombre</th><th>Rol</th><th>Reels a cargo</th><th></th></tr></thead><tbody id="team"></tbody></table></div>
-      <form class="addrow" id="teamform">
-        <label class="f" for="t-nombre">Nombre<input id="t-nombre" required spellcheck="true" lang="es" autocapitalize="sentences"></label>
-        <label class="f" for="t-rol">Rol<input id="t-rol" placeholder="Ejecutiva de ventas, cámara, edición…" spellcheck="true" lang="es" autocapitalize="sentences"></label>
-        <button class="btn primary" type="submit">Agregar persona</button>
-      </form>
-    </div>
-  </section>
-
-  <section class="view" id="v-marca">
-    <div class="cols">
-      <div class="card">
-        <h2>Quién habla</h2>
-        <ul>
-          <li>Crillón desarrolla Parque Cousiño, en Peñalolén. Sala de ventas en Av. Luis Cousiño 6170.</li>
-          <li>Lemas del sitio: «El equilibrio que buscas» y «El equilibrio que mereces».</li>
-          <li>Tono: cálido, sereno, de barrio. El humor de oficina funciona si termina mostrando el lugar o al equipo.</li>
-          <li>Idea central: venden una forma de vivir, no metros cuadrados.</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h2>Datos que se pueden usar en pantalla</h2>
-        <ul>
-          <li>Más de 30 hectáreas de áreas verdes.</li>
-          <li>Más de 2.700 familias en el barrio.</li>
-          <li>12 colegios cerca.</li>
-          <li>Casa Parque (talleres, deporte, celebraciones).</li>
-          <li>Ciclovías, cableado soterrado, paisajismo nativo.</li>
-          <li>Vistas a la cordillera, la ciudad y la viña.</li>
-          <li>Sistema VIA de cámaras monitoreadas.</li>
-          <li>«Dentro de Santiago, no en la periferia».</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h2>Proyectos</h2>
-        <ul>
-          <li><b>Edificio Efika</b>: 2 y 3 dormitorios, 2 baños, 56 a 88 m² útiles, todos con terraza y logia. Dos edificios de 4 pisos con ascensor. Salida a Vespucio Sur y micros al frente; colegios, comercio y servicios cerca.</li>
-          <li><b>Edificio Los Cipreses</b>: 3 dormitorios, 95 a 132 m² útiles, entrega inmediata.</li>
-          <li><b>Condominio Magnolia</b>: casas de 3 y 4 dormitorios, 117 a 150 m², venta en verde.</li>
-          <li><b>Los Robles</b>: 2 y 3 dormitorios, próximamente.</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h2>Ganchos comerciales</h2>
-        <ul>
-          <li><b>Fórmula 12 años</b>: 5% al firmar la promesa, 15% con crédito Crillón en hasta 144 cuotas, 80% hipotecario. Sujeto a evaluación de Crillón.</li>
-          <li><b>Fórmula 12 meses</b>: arriendo de 12 meses que se abona al pie.</li>
-          <li><b>Referidos</b>: gift card de $1.000.000 para quien refiere y para quien compra.</li>
-          <li><b>Carolina IA</b>: WhatsApp que responde 24/7.</li>
-          <li>Sala de ventas: 11:00 a 14:00 y 15:00 a 19:00.</li>
-        </ul>
-      </div>
-      <div class="card warn">
-        <h2>Validar antes de poner en un reel</h2>
-        <ul>
-          <li><b>La huerta se cambia de lugar.</b> No mostrarla ni nombrarla hasta que esté en su nueva ubicación. El sitio todavía la menciona.</li>
-          <li>Precio «desde» de Los Cipreses: el sitio muestra UF 10.400 en la portada y UF 7.400 en el listado.</li>
-          <li>Precio «desde» de Efika: UF 4.500 en la portada y UF 4.000 en el listado.</li>
-          <li>Efika aparece como «venta en verde» y como «venta en blanco».</li>
-          <li>El sitio no nombra los colegios, comercios ni supermercados cercanos a Efika. Hay que levantarlos en terreno para el reel 1.</li>
-          <li>Fórmula 12: un texto dice solo Los Cipreses y otro agrega Los Olmos. El link a términos y condiciones no abre nada.</li>
-          <li>Horario: la portada dice martes a domingo; la página de proyectos, lunes a domingo.</li>
-          <li>El sitio no menciona pilotos. Confirmar cuál está disponible para la jornada C.</li>
-          <li>Por eso ningún guion lleva precios. Si quieren sumarlos, que los confirme el área comercial.</li>
-        </ul>
-      </div>
-      <div class="card">
-        <h2>Reglas de producción</h2>
-        <ul>
-          <li>Vertical 9:16, texto dentro de la zona segura, subtítulos siempre.</li>
-          <li>Los audios de series, películas y canciones suelen estar bloqueados en cuentas comerciales de Instagram. Revisarlo antes de grabar; cada guion trae un plan B.</li>
-          <li>Vecinos, niños y fachadas de locales solo con autorización.</li>
-          <li>Todo reel con financiamiento lleva la frase legal y pasa por comercial.</li>
-        </ul>
-      </div>
-    </div>
-    <p class="src">Fuente de los datos: <a href="https://www.crillon.cl/">crillon.cl</a> (portada, El Barrio, Por qué Crillón, Proyectos, Edificio Efika y Fórmula 12), revisado el 12 de noviembre de 2026.</p>
-  </section>
 </main>
 <footer class="foot">Hecho por <a href="https://estudiodisperso.com/">Disperso, estudio creativo</a> en Santiago.</footer>
 </div>
@@ -590,7 +483,7 @@ function moveTo(id,to){
   FIELDS.forEach(function(f){ if(typeof cur[f]==="string") b[f]=cur[f]; });
   b.orden=String(k); if(me) b.por=me; else if(cur.por) b.por=cur.por;
   write(path,b,true);
-  renderStats(); renderList(); renderCal(); renderJor(); renderTeam(); refreshSheet();
+  renderStats(); renderList(); refreshSheet();
 }
 function moveReel(id,dir){
   var i=ids(showArch).indexOf(id), j=i+dir; if(i<0||j<0||j>=ids(showArch).length) return;
@@ -612,7 +505,7 @@ function saveDraft(id){
   if(me) b.por=me; else if(cur.por) b.por=cur.por;
   delete draft[id];
   write(path,b,true);
-  renderStats(); renderList(); renderCal(); renderJor(); renderTeam();
+  renderStats(); renderList(); 
 }
 function val(id,k){
   var o=docs["guiones/"+id]; if(o && typeof o[k]==="string") return o[k];
@@ -678,7 +571,7 @@ function merge(col,incoming){
   for(var p in docs) if(p.indexOf(pre)===0 && !pending[p] && !(p in incoming)) delete docs[p];
   for(var q in incoming) if(!pending[q]) docs[q]=incoming[q];
 }
-function remoteUpdated(){ saveLocal(); renderStats(); renderList(); renderCal(); renderJor(); renderTeam(); refreshSheet(); }
+function remoteUpdated(){ saveLocal(); renderStats(); renderList(); refreshSheet(); }
 function pull(){
   return api("GET").then(function(res){
     var by={}; COLS.forEach(function(c){by[c]={};});
@@ -721,7 +614,7 @@ function change(id,k,v){
   FIELDS.forEach(function(f){ if(typeof cur[f]==="string") b[f]=cur[f]; });
   b[k]=v; if(me) b.por=me;
   write(path,b);
-  renderStats(); renderList(); renderCal(); renderJor(); renderTeam();
+  renderStats(); renderList(); 
 }
 
 /* vistas */
@@ -817,73 +710,9 @@ function refreshSheet(){
   var tl=document.querySelector('#sheet label[for="f-titulo"]'); if(tl&&tl.firstChild) tl.firstChild.nodeValue="Reel "+num(sel);
   renderComments(); renderSave(); sizeTitle();
 }
-function eventsByDay(){
-  var m={}; ids().forEach(function(id){
-    var g=val(id,"grab"), p=val(id,"pub");
-    if(pd(g)) (m[g]=m[g]||[]).push({t:"rec",id:id});
-    if(pd(p)) (m[p]=m[p]||[]).push({t:"pub",id:id});
-  });
-  return m;
-}
-function renderCal(){
-  var y=calM.getFullYear(), mo=calM.getMonth(), ev=eventsByDay();
-  document.getElementById("c-title").textContent=MESL[mo]+" "+y;
-  var h=["lun","mar","mié","jue","vie","sáb","dom"].map(function(d){return '<div class="dow">'+d+'</div>';}).join("");
-  var first=new Date(y,mo,1), lead=(first.getDay()+6)%7, days=new Date(y,mo+1,0).getDate();
-  for(var i=0;i<lead;i++) h+='<div class="day out"></div>';
-  for(var d=1;d<=days;d++){
-    var dt=new Date(y,mo,d), s=iso(dt), wd=dt.getDay(), list=ev[s]||[], nt=note(s);
-    h+='<button type="button" class="day'+(wd===0||wd===6?" wknd":"")+(dt.getTime()===today.getTime()?" today":"")+'" data-day="'+s+'" aria-pressed="'+(s===selDay)+'"><span class="top"><span class="num">'+d+'</span>'+(FERIADOS[s]?'<span class="fer">'+FERIADOS[s]+'</span>':'')+'</span>';
-    list.forEach(function(e){ h+='<span class="chip '+e.t+'" title="'+(e.t==="pub"?"Publicar: ":"Grabar: ")+esc(label(e.id))+'">'+num(e.id)+'<span class="tt"> · '+esc(val(e.id,"titulo"))+'</span></span>'; });
-    if(nt) h+='<span class="chip note">'+esc(nt)+'</span>';
-    h+='</button>';
-  }
-  document.getElementById("grid").innerHTML=h;
-  renderPanel(ev);
-}
-function renderPanel(ev){
-  var el=document.getElementById("panel");
-  if(el.contains(document.activeElement) && document.activeElement.id==="p-note") return;
-  if(!selDay){ el.innerHTML='<h2>Elige un día</h2><p class="legend" style="margin:0">Toca cualquier día del calendario para ver lo que hay agendado, mover un reel a esa fecha o dejar una nota.</p>'; return; }
-  ev=ev||eventsByDay(); var d=pd(selDay), list=ev[selDay]||[];
-  var h='<h2>'+DOWL[d.getDay()]+" "+d.getDate()+" de "+MESL[d.getMonth()]+'</h2>';
-  if(FERIADOS[selDay]) h+='<span class="pill s2">'+FERIADOS[selDay]+'</span>';
-  if(!list.length) h+='<p class="legend" style="margin:0">Nada agendado este día.</p>';
-  list.forEach(function(e){ h+='<div class="evrow"><span><b>'+(e.t==="pub"?"Publicar":"Grabar")+'</b> '+esc(label(e.id))+'</span><span class="btns"><button class="btn" type="button" data-open="'+esc(e.id)+'">Abrir</button><button class="btn" type="button" data-unset="'+esc(e.id)+'" data-t="'+e.t+'">Quitar</button></span></div>'; });
-  h+='<label class="f" for="p-reel">Agendar un reel este día<select id="p-reel">'+ids().map(function(id){return '<option value="'+esc(id)+'">'+esc(label(id))+'</option>';}).join("")+'</select></label>';
-  h+='<div class="btns"><button class="btn primary" type="button" id="p-pub">Publicar este día</button><button class="btn" type="button" id="p-rec">Grabar este día</button></div>';
-  h+='<label class="f" for="p-note">Nota del día<input id="p-note" value="'+esc(note(selDay))+'" placeholder="Reunión, feriado, entrega de piloto…" spellcheck="true" lang="es" autocapitalize="sentences"></label>';
-  el.innerHTML=h;
-}
-function renderJor(){
-  var h="", keys=Object.keys(JORNADAS).concat([""]);
-  keys.forEach(function(j){
-    var J=JORNADAS[j]||{nombre:"Sin jornada asignada",detalle:"Reels que todavía no tienen día de grabación agrupado."};
-    var rs=ids().filter(function(id){ var v=val(id,"jornada"); return j? v===j : !JORNADAS[v]; });
-    if(!j && !rs.length) return;
-    h+='<div class="jor"><h2>'+esc(J.nombre)+(J.fecha?' <span class="pill">'+fd(J.fecha)+' sugerido</span>':'')+' <span class="pill s1">'+rs.length+' reels</span></h2><p class="sub">'+esc(J.detalle)+'</p><div class="tblwrap"><table><thead><tr><th>Reel</th><th>Grabación</th><th>Responsable</th><th>En cámara</th><th>Locación</th><th>Props y producción</th><th>Estado</th></tr></thead><tbody>';
-    rs.forEach(function(id){ var e=val(id,"estado"); h+='<tr><td><a href="#guiones" data-id="'+esc(id)+'">'+esc(label(id))+'</a></td><td>'+fd(val(id,"grab"))+'</td><td>'+esc(val(id,"resp")||"—")+'</td><td>'+esc(val(id,"talento"))+'</td><td>'+esc(val(id,"loc"))+'</td><td>'+esc(val(id,"prod"))+'</td><td><span class="'+pillClass(e)+'">'+esc(e)+'</span></td></tr>'; });
-    if(!rs.length) h+='<tr><td colspan="7">Sin reels asignados.</td></tr>';
-    h+='</tbody></table></div></div>';
-  });
-  document.getElementById("jor").innerHTML=h;
-}
-function renderTeam(){
-  var all=ids(), h="";
-  team().forEach(function(t){
-    var mine=all.filter(function(id){return val(id,"resp")===t.nombre;});
-    h+='<tr><td><b>'+esc(t.nombre)+'</b></td><td>'+esc(t.rol)+'</td><td>'+(mine.length? mine.map(function(id){return '<a href="#guiones" data-id="'+esc(id)+'">'+num(id)+'</a>';}).join(", ") : "—")+'</td><td>'+(t.fijo?'':'<button class="btn" type="button" data-rm="'+esc(t.id)+'">Quitar</button>')+'</td></tr>';
-  });
-  document.getElementById("team").innerHTML=h;
-}
 function renderWho(){ var bs=document.querySelectorAll("#who button"); for(var i=0;i<bs.length;i++) bs[i].setAttribute("aria-pressed",bs[i].getAttribute("data-me")===me); }
-function route(){
-  var v=(location.hash||"").replace("#",""); if(["guiones","calendario","jornadas","equipo","marca"].indexOf(v)<0) v="guiones";
-  var vs=document.querySelectorAll(".view"); for(var i=0;i<vs.length;i++) vs[i].classList.toggle("on",vs[i].id==="v-"+v);
-  var as=document.querySelectorAll("#tabs a"); for(var j=0;j<as.length;j++){ if(as[j].getAttribute("href")==="#"+v) as[j].setAttribute("aria-current","page"); else as[j].removeAttribute("aria-current"); }
-}
-function openReel(id){ sel=id; if(val(id,"archivado")==="1"){ showArch=true; document.getElementById("showarch").checked=true; } renderList(); renderSheet(); if(location.hash!=="#guiones") location.hash="#guiones"; route(); }
-function renderAll(){ renderWho(); renderStats(); renderList(); renderSheet(); renderCal(); renderJor(); renderTeam(); }
+function openReel(id){ sel=id; if(val(id,"archivado")==="1"){ showArch=true; document.getElementById("showarch").checked=true; } renderList(); renderSheet(); }
+function renderAll(){ renderWho(); renderStats(); renderList(); renderSheet(); }
 
 /* eventos */
 document.getElementById("who").addEventListener("click",function(e){ var b=e.target.closest("[data-me]"); if(!b) return; me=b.getAttribute("data-me"); try{localStorage.setItem("rm-me",me);}catch(x){} renderWho(); renderComments(); });
@@ -966,35 +795,9 @@ document.getElementById("sheet").addEventListener("click",function(e){
     lastReel["comentarios/"+t.getAttribute("data-del")]=sel; write("comentarios/"+t.getAttribute("data-del"),null,true); renderComments();
   }
 });
-document.getElementById("c-prev").addEventListener("click",function(){ calM=new Date(calM.getFullYear(),calM.getMonth()-1,1); renderCal(); });
-document.getElementById("c-next").addEventListener("click",function(){ calM=new Date(calM.getFullYear(),calM.getMonth()+1,1); renderCal(); });
-document.getElementById("c-today").addEventListener("click",function(){ calM=new Date(today.getFullYear(),today.getMonth(),1); selDay=iso(today); renderCal(); });
-document.getElementById("grid").addEventListener("click",function(e){ var b=e.target.closest("[data-day]"); if(b){ selDay=b.getAttribute("data-day"); renderCal(); } });
-document.getElementById("panel").addEventListener("click",function(e){
-  var t=e.target;
-  if(t.getAttribute("data-open")) openReel(t.getAttribute("data-open"));
-  else if(t.getAttribute("data-unset")) change(t.getAttribute("data-unset"), t.getAttribute("data-t")==="pub"?"pub":"grab", "");
-  else if(t.id==="p-pub"||t.id==="p-rec"){ var id=document.getElementById("p-reel").value; if(id) change(id, t.id==="p-pub"?"pub":"grab", selDay); }
-  refreshSheet();
-});
-document.getElementById("panel").addEventListener("input",function(e){
-  if(e.target.id!=="p-note"||!selDay) return;
-  var v=e.target.value; write("dias/"+selDay, v? {nota:v,por:me||""} : null);
-});
-document.getElementById("panel").addEventListener("focusout",function(e){ if(e.target.id==="p-note") setTimeout(renderCal,0); });
-document.getElementById("jor").addEventListener("click",function(e){ var b=e.target.closest("a[data-id]"); if(b){ e.preventDefault(); openReel(b.getAttribute("data-id")); } });
-document.getElementById("team").addEventListener("click",function(e){
-  var a=e.target.closest("a[data-id]"); if(a){ e.preventDefault(); openReel(a.getAttribute("data-id")); return; }
-  var b=e.target.closest("[data-rm]"); if(b){ write("equipo/"+b.getAttribute("data-rm"),null,true); renderTeam(); refreshSheet(); }
-});
-document.getElementById("teamform").addEventListener("submit",function(e){
-  e.preventDefault(); var n=document.getElementById("t-nombre"), r=document.getElementById("t-rol"); var name=n.value.trim(); if(!name) return;
-  write("equipo/"+uid("p"),{nombre:name,rol:r.value.trim()},true); n.value=""; r.value=""; renderTeam(); refreshSheet();
-});
-window.addEventListener("hashchange",route);
 window.addEventListener("beforeunload",function(e){ if(anyDirty()){ e.preventDefault(); e.returnValue=""; } });
 
-loadLocal(); renderAll(); route(); boot();
+loadLocal(); renderAll(); boot();
 </script>
 </body>
 </html>
