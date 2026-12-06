@@ -85,9 +85,15 @@ nav.tabs a[aria-current="page"]{background:var(--ink);color:#fff}
 .side{display:flex;flex-direction:column;gap:16px;position:sticky;top:24px}
 .side>.btns{justify-content:space-between}
 .list{display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - 130px);min-height:200px;overflow:auto;padding:2px 6px 2px 2px}
+.rowi{display:flex;align-items:stretch;gap:4px}
+.rowi .item{flex:1;min-width:0}
+.mv{display:flex;flex-direction:column;justify-content:center;gap:4px}
+.mv button{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--ink);cursor:pointer;font-size:14px;line-height:1;padding:0;transition:border-color .2s,background .2s}
+.mv button:hover:not(:disabled){border-color:var(--ink);background:var(--paper)}
+.mv button:disabled{opacity:.3;cursor:not-allowed}
 .item{display:grid;grid-template-columns:36px 1fr;gap:4px 12px;text-align:left;background:transparent;border:1px solid transparent;border-radius:14px;padding:14px;cursor:pointer;transition:background .15s,border-color .15s}
 .item:hover{background:var(--surface-2)}
-.item[aria-selected="true"]{background:var(--surface);border-color:var(--ink)}
+.item[aria-current="true"]{background:var(--surface);border-color:var(--ink)}
 .item.arch{opacity:.5}
 .item .n{font-family:var(--display);font-weight:620;font-size:26px;line-height:1;letter-spacing:-.04em;color:var(--red-text);font-variant-numeric:tabular-nums;grid-row:span 2}
 .item .t{font-weight:600;line-height:1.3}
@@ -244,7 +250,7 @@ td a:hover{text-decoration:underline}
     <div class="split">
       <div class="side">
         <div class="btns"><button class="btn primary" id="b-new" type="button">Nuevo reel</button><label class="chk" for="showarch"><input type="checkbox" id="showarch"> Ver archivados</label></div>
-        <div class="list" id="list" role="listbox" aria-label="Reels"></div>
+        <div class="list" id="list" role="list" aria-label="Reels"></div>
       </div>
       <div class="sheet" id="sheet"></div>
     </div>
@@ -363,7 +369,7 @@ var JORNADAS={
   D:{nombre:"Jornada D · Navidad y cierre de año",fecha:"2026-12-09",detalle:"Sala de ventas decorada y exteriores al atardecer con luces. Últimos tres reels del año."}
 };
 var FERIADOS={"2026-12-08":"Feriado","2026-12-25":"Navidad","2027-01-01":"Año Nuevo"};
-var FIELDS=["titulo","formato","estado","jornada","grab","pub","dur","resp","talento","loc","proyecto","gancho","escenas","pantalla","audio","cta","prod","ojo","refs","archivado","por","creado"];
+var FIELDS=["titulo","formato","estado","jornada","grab","pub","dur","resp","talento","loc","proyecto","gancho","escenas","pantalla","audio","cta","prod","ojo","refs","orden","archivado","por","creado"];
 var COLS=["guiones","comentarios","equipo","dias"];
 var REELS=[
 {id:"r1",n:1,titulo:"Efika: todo lo que te queda cerca",formato:"Recorrido",jornada:"A",grab:"2026-11-18",pub:"2026-11-28",dur:"30 s",talento:"1 ejecutivo/a como anfitrión",loc:"Entorno de Edificio Efika: comercio de barrio, colegio, restaurante y supermercado más cercanos",proyecto:"Edificio Efika",
@@ -521,14 +527,33 @@ function fd(s){ var d=pd(s); return d? DOW[d.getDay()]+" "+d.getDate()+" "+MES[d
 function pillClass(e){ var i=ESTADOS.indexOf(e); return "pill s"+(i<0?0:i); }
 
 /* modelo */
-function ids(all){
-  var out=REELS.map(function(r){return r.id;}), extra=[];
-  for(var p in docs) if(p.indexOf("guiones/")===0){ var id=p.slice(8); if(!DEF[id]) extra.push(id); }
+function ordKeys(){
+  var keys={}, i=0; REELS.forEach(function(r){ keys[r.id]=(i++)*10; });
+  var extra=[]; for(var p in docs) if(p.indexOf("guiones/")===0){ var id=p.slice(8); if(!DEF[id]) extra.push(id); }
   extra.sort(function(a,b){ return String((docs["guiones/"+a]||{}).creado||a).localeCompare(String((docs["guiones/"+b]||{}).creado||b)); });
-  out=out.concat(extra);
+  extra.forEach(function(id){ keys[id]=(i++)*10; });
+  for(var k in keys){ var o=docs["guiones/"+k], v=o&&typeof o.orden==="string"? parseFloat(o.orden):NaN; if(!isNaN(v)) keys[k]=v; }
+  return keys;
+}
+function ids(all){
+  var keys=ordKeys(), out=Object.keys(keys);
+  out.sort(function(a,b){ return keys[a]-keys[b] || (a<b?-1:1); });
   return all? out : out.filter(function(id){ return val(id,"archivado")!=="1"; });
 }
-function num(id){ return DEF[id]? DEF[id].n : REELS.length+1+ids(true).filter(function(x){return !DEF[x];}).indexOf(id); }
+function num(id){ return ids(true).indexOf(id)+1; }
+function moveReel(id,dir){
+  var list=ids(showArch), i=list.indexOf(id), j=i+dir; if(i<0||j<0||j>=list.length) return;
+  var keys=ordKeys(), other=list[j], ka=keys[id], kb=keys[other];
+  var pairs= ka===kb? [[id,kb+dir*0.5]] : [[id,kb],[other,ka]];
+  pairs.forEach(function(x){
+    var path="guiones/"+x[0], cur=docs[path]||{}, b={};
+    FIELDS.forEach(function(f){ if(typeof cur[f]==="string") b[f]=cur[f]; });
+    b.orden=String(x[1]); if(me) b.por=me; else if(cur.por) b.por=cur.por;
+    write(path,b,true);
+  });
+  renderStats(); renderList(); renderCal(); renderJor(); renderTeam(); refreshSheet();
+  var f=document.querySelector('#list [data-mv="'+id+'"][data-dir="'+dir+'"]'); if(f&&!f.disabled) f.focus(); else { var g=document.querySelector('#list [data-mv="'+id+'"]:not(:disabled)'); if(g) g.focus(); }
+}
 var draft={};
 function fv(id,k){ var d=draft[id]; return d && (k in d) ? d[k] : val(id,k); }
 function dirty(id){ return !!(draft[id] && Object.keys(draft[id]).length); }
@@ -664,9 +689,10 @@ function renderStats(){
   document.getElementById("stats").innerHTML=h;
 }
 function renderList(){
-  var h=""; ids(showArch).forEach(function(id){
-    var e=val(id,"estado"), a=val(id,"archivado")==="1";
-    h+='<button class="item'+(a?" arch":"")+'" role="option" data-id="'+esc(id)+'" aria-selected="'+(id===sel)+'"><span class="n">'+num(id)+'</span><span class="t">'+esc(val(id,"titulo")||"Sin título")+'</span><span class="m"><span class="'+pillClass(e)+'">'+esc(a?"Archivado":e)+'</span><span>'+fd(val(id,"pub"))+'</span>'+(val(id,"resp")?'<span>· '+esc(val(id,"resp"))+'</span>':'')+(refList(val(id,"refs")).length?'<span>· '+refList(val(id,"refs")).length+' ref'+(refList(val(id,"refs")).length>1?'s':'')+'</span>':'')+'</span></button>';
+  var h="", vis=ids(showArch); vis.forEach(function(id,ix){
+    var e=val(id,"estado"), a=val(id,"archivado")==="1", nr=refList(val(id,"refs")).length;
+    h+='<div class="rowi" role="listitem"><button class="item'+(a?" arch":"")+'" data-id="'+esc(id)+'" aria-current="'+(id===sel)+'"><span class="n">'+num(id)+'</span><span class="t">'+esc(val(id,"titulo")||"Sin título")+'</span><span class="m"><span class="'+pillClass(e)+'">'+esc(a?"Archivado":e)+'</span><span>'+fd(val(id,"pub"))+'</span>'+(val(id,"resp")?'<span>· '+esc(val(id,"resp"))+'</span>':'')+(nr?'<span>· '+nr+' ref'+(nr>1?'s':'')+'</span>':'')+'</span></button>'+
+      '<div class="mv"><button type="button" data-mv="'+esc(id)+'" data-dir="-1" aria-label="Subir reel '+num(id)+'"'+(ix===0?' disabled':'')+'>↑</button><button type="button" data-mv="'+esc(id)+'" data-dir="1" aria-label="Bajar reel '+num(id)+'"'+(ix===vis.length-1?' disabled':'')+'>↓</button></div></div>';
   });
   document.getElementById("list").innerHTML=h;
 }
@@ -735,6 +761,7 @@ function refreshSheet(){
     if(k==="resp"){ el.innerHTML=respOptions(sel); continue; }
     var v=fv(sel,k); if(el.value!==v) el.value=v; }
   var rl=document.getElementById("refs-list"); if(rl) rl.innerHTML=refHtml(fv(sel,"refs"));
+  var tl=document.querySelector('#sheet label[for="f-titulo"]'); if(tl&&tl.firstChild) tl.firstChild.nodeValue="Reel "+num(sel);
   renderComments(); renderSave();
 }
 function eventsByDay(){
@@ -808,7 +835,7 @@ function renderAll(){ renderWho(); renderStats(); renderList(); renderSheet(); r
 /* eventos */
 document.getElementById("who").addEventListener("click",function(e){ var b=e.target.closest("[data-me]"); if(!b) return; me=b.getAttribute("data-me"); try{localStorage.setItem("rm-me",me);}catch(x){} renderWho(); renderComments(); });
 document.getElementById("gate").addEventListener("submit",function(e){ e.preventDefault(); code=document.getElementById("code").value; try{localStorage.setItem("rm-code",code);}catch(x){} pull().catch(function(){}); });
-document.getElementById("list").addEventListener("click",function(e){ var b=e.target.closest("[data-id]"); if(b){ sel=b.getAttribute("data-id"); renderList(); renderSheet(); var sh=document.getElementById("sheet"); sh.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"}); var t=document.getElementById("f-titulo"); if(t) t.focus({preventScroll:true}); } });
+document.getElementById("list").addEventListener("click",function(e){ var mv=e.target.closest("[data-mv]"); if(mv){ moveReel(mv.getAttribute("data-mv"),+mv.getAttribute("data-dir")); return; } var b=e.target.closest("[data-id]"); if(b){ sel=b.getAttribute("data-id"); renderList(); renderSheet(); var sh=document.getElementById("sheet"); sh.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"}); var t=document.getElementById("f-titulo"); if(t) t.focus({preventScroll:true}); } });
 document.getElementById("showarch").addEventListener("change",function(e){ showArch=e.target.checked; renderList(); });
 document.getElementById("b-new").addEventListener("click",function(){
   var id=uid("n"); write("guiones/"+id,{titulo:"Nuevo reel",estado:"Sugerencia",creado:new Date().toISOString(),por:me||""},true);
